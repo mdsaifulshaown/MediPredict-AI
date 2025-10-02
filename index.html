@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MediPredict AI - Advanced Medical Symptom Analysis</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+  <!-- Loading Screen -->
+  <div id="loadingScreen" class="loading-screen">
+    <div class="loading-content">
+      <div class="pulse-loader">
+        <div class="pulse-circle"></div>
+        <div class="pulse-circle"></div>
+        <div class="pulse-circle"></div>
+      </div>
+      <h2>MediPredict AI</h2>
+      <p>Initializing medical analysis system...</p>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3><i class="fas fa-cog"></i> Settings</h3>
+        <button class="close-btn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="setting-section">
+          <h4>🔐 API Configuration</h4>
+          <div class="api-key-section">
+            <label for="apiKeyInput">OpenAI API Key:</label>
+            <input type="password" id="apiKeyInput" placeholder="sk-..." />
+            <small class="help-text">
+              Get your API key from: 
+              <a href="https://platform.openai.com/api-keys" target="_blank">platform.openai.com/api-keys</a>
+            </small>
+            <div class="api-status" id="apiStatus">
+              <i class="fas fa-times-circle"></i>
+              <span>No API key configured</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="setting-section">
+          <h4>🌍 Preferences</h4>
+          <div class="preference-item">
+            <label for="themeSelect">Theme:</label>
+            <select id="themeSelect">
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+              <option value="auto">Auto</option>
+            </select>
+          </div>
+          <div class="preference-item">
+            <label for="languageSelect">Language:</label>
+            <select id="languageSelect">
+              <option value="en">English</option>
+              <option value="bn">বাংলা</option>
+              <option value="hi">हिन्दी</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button id="saveSettings" class="btn btn-primary">
+            <i class="fas fa-save"></i> Save Settings
+          </button>
+          <button id="testApi" class="btn btn-secondary">
+            <i class="fas fa-bolt"></i> Test API Connection
+          </button>
+          <button id="clearData" class="btn btn-danger">
+            <i class="fas fa-trash"></i> Clear All Data
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- API Prompt Modal -->
+  <div id="apiPromptModal" class="modal hidden">
+    <div class="modal-content prompt-modal">
+      <div class="modal-header">
+        <h3><i class="fas fa-robot"></i> Unlock AI Features</h3>
+      </div>
+      <div class="modal-body">
+        <div class="prompt-content">
+          <div class="prompt-icon">
+            <i class="fas fa-key"></i>
+          </div>
+          <h4>API Key Required</h4>
+          <p>To use AI Doctor Chat and advanced features, you need to add your OpenAI API key.</p>
+          
+          <div class="api-steps">
+            <div class="step">
+              <span class="step-number">1</span>
+              <span>Visit <a href="https://platform.openai.com/api-keys" target="_blank">OpenAI Platform</a></span>
+            </div>
+            <div class="step">
+              <span class="step-number">2</span>
+              <span>Create a new secret key</span>
+            </div>
+            <div class="step">
+              <span class="step-number">3</span>
+              <span>Paste it below</span>
+            </div>
+          </div>
+
+          <div class="api-input-group">
+            <input type="password" id="promptApiKey" placeholder="sk-..." class="api-key-input" />
+            <button id="quickSave" class="btn btn-primary">
+              <i class="fas fa-check"></i> Save Key
+            </button>
+          </div>
+
+          <div class="prompt-actions">
+            <button id="skipForNow" class="btn btn-secondary">
+              Skip for Now
+            </button>
+            <button id="openSettings" class="btn btn-outline">
+              Open Settings
+            </button>
+          </div>
+
+          <div class="security-note">
+            <i class="fas fa-shield-alt"></i>
+            <span>Your API key is stored locally in your browser and never shared with us.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Navigation -->
+  <nav class="main-nav">
+    <div class="nav-container">
+      <div class="nav-brand">
+        <i class="fas fa-stethoscope"></i>
+        <span>MediPredict AI</span>
+      </div>
+      <div class="nav-controls">
+        <button id="settingsBtn" class="nav-btn" title="Settings">
+          <i class="fas fa-cog"></i>
+          <span class="nav-btn-text">Settings</span>
+        </button>
+        <div class="theme-toggle">
+          <button id="themeToggle" class="nav-btn" title="Toggle Theme">
+            <i class="fas fa-moon"></i>
+          </button>
+        </div>
+        <div class="language-selector">
+          <select id="languageSelectNav" class="language-dropdown">
+            <option value="en">🌐 EN</option>
+            <option value="bn">🌐 BN</option>
+            <option value="hi">🌐 HI</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <div class="container" id="mainContent" style="display: none;">
+    <!-- Hero Section -->
+    <section class="hero-section">
+      <div class="hero-content">
+        <h1 class="hero-title">
+          <span class="title-main">MediPredict</span>
+          <span class="title-sub">AI Medical Assistant</span>
+        </h1>
+        <p class="hero-description">
+          Advanced AI-powered symptom analysis and disease prediction. 
+          Get instant medical insights with our intelligent diagnostic system.
+        </p>
+        <div class="hero-stats">
+          <div class="stat-item">
+            <span class="stat-number" id="diseaseCount">0</span>
+            <span class="stat-label">Diseases</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-number" id="symptomCount">0</span>
+            <span class="stat-label">Symptoms</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-number">24/7</span>
+            <span class="stat-label">Support</span>
+          </div>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="floating-elements">
+          <div class="floating-element element-1">
+            <i class="fas fa-heartbeat"></i>
+          </div>
+          <div class="floating-element element-2">
+            <i class="fas fa-brain"></i>
+          </div>
+          <div class="floating-element element-3">
+            <i class="fas fa-lungs"></i>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick Access Cards -->
+    <section class="quick-access">
+      <div class="access-grid">
+        <div class="access-card" data-section="symptom-checker">
+          <div class="access-icon">
+            <i class="fas fa-search-plus"></i>
+          </div>
+          <h3>Symptom Analysis</h3>
+          <p>Comprehensive symptom checking and disease prediction</p>
+          <div class="access-badge">FREE</div>
+        </div>
+        <div class="access-card" data-section="emergency">
+          <div class="access-icon emergency">
+            <i class="fas fa-ambulance"></i>
+          </div>
+          <h3>Emergency Guide</h3>
+          <p>Immediate guidance for critical symptoms</p>
+          <div class="access-badge">FREE</div>
+        </div>
+        <div class="access-card" data-section="ai-chat">
+          <div class="access-icon">
+            <i class="fas fa-robot"></i>
+          </div>
+          <h3>AI Doctor Chat</h3>
+          <p>24/7 AI medical assistance</p>
+          <div class="access-badge" id="aiBadge">API KEY NEEDED</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Symptom Checker Section -->
+    <section id="symptom-checker" class="section-active">
+      <div class="section-header">
+        <h2><i class="fas fa-stethoscope"></i> Symptom Checker</h2>
+        <p>Select your symptoms for AI-powered analysis</p>
+      </div>
+
+      <!-- Search and Filter -->
+      <div class="search-filter">
+        <div class="search-box">
+          <i class="fas fa-search"></i>
+          <input type="text" id="symptomSearch" placeholder="Search symptoms...">
+        </div>
+        <div class="filter-options">
+          <select id="bodySystemFilter">
+            <option value="all">All Body Systems</option>
+            <option value="respiratory">Respiratory</option>
+            <option value="cardiovascular">Cardiovascular</option>
+            <option value="neurological">Neurological</option>
+            <option value="digestive">Digestive</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Symptoms Selection -->
+      <form id="symForm" class="symptom-form">
+        <div class="symptoms-container">
+          <div id="symptomList" class="symptoms-grid"></div>
+          <div class="selected-symptoms">
+            <h4>Selected Symptoms (<span id="selectedCount">0</span>)</h4>
+            <div id="selectedList" class="selected-list"></div>
+            <div class="selection-actions">
+              <button type="button" id="clearSelection" class="btn btn-outline">
+                <i class="fas fa-times"></i> Clear All
+              </button>
+            </div>
+          </div>
+        </div>
+        <button type="submit" class="submit-btn predict-btn">
+          <i class="fas fa-bolt"></i>
+          Analyze Symptoms
+        </button>
+      </form>
+
+      <!-- Results Section -->
+      <div id="resultCard" class="hidden result-section">
+        <div class="result-header">
+          <h3><i class="fas fa-diagnoses"></i> Analysis Results</h3>
+          <button id="closeResults" class="close-btn">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <div class="result-content">
+          <div id="resultLoader" class="result-loader hidden">
+            <div class="loader"></div>
+            <p>Analyzing symptoms with AI...</p>
+          </div>
+          <div id="resultContent"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Emergency Section -->
+    <section id="emergency" class="section-hidden">
+      <div class="section-header emergency-header">
+        <h2><i class="fas fa-ambulance"></i> Emergency Symptoms</h2>
+        <p>Select emergency symptoms for immediate guidance</p>
+      </div>
+
+      <form id="emergencyForm" class="emergency-form">
+        <div id="emergencySymptoms" class="symptoms-grid emergency-grid"></div>
+        <button type="submit" class="submit-btn emergency-btn">
+          <i class="fas fa-first-aid"></i>
+          Get Emergency Guidance
+        </button>
+      </form>
+
+      <div id="emergencyAdvice" class="hidden result-section emergency-result">
+        <div class="result-header">
+          <h3><i class="fas fa-exclamation-triangle"></i> Emergency Guidance</h3>
+        </div>
+        <div id="emergencyContent" class="result-content"></div>
+      </div>
+    </section>
+
+    <!-- AI Chat Section -->
+    <section id="ai-chat" class="section-hidden">
+      <div class="section-header">
+        <h2><i class="fas fa-robot"></i> AI Doctor Chat</h2>
+        <p>Chat with our AI medical assistant</p>
+        <div class="api-status-banner" id="chatApiStatus">
+          <i class="fas fa-exclamation-triangle"></i>
+          <span>API key required for AI chat features</span>
+          <button id="setupApi" class="btn btn-small">Setup API Key</button>
+        </div>
+      </div>
+
+      <div class="chat-container">
+        <div id="chatWindow" class="chat-window">
+          <div class="chat-welcome">
+            <div class="welcome-icon">
+              <i class="fas fa-robot"></i>
+            </div>
+            <h3>Hello! I'm your AI Doctor</h3>
+            <p>I can help answer medical questions, but remember I'm not a substitute for professional medical advice.</p>
+            <div class="welcome-features">
+              <div class="feature">
+                <i class="fas fa-check"></i>
+                <span>Symptom analysis</span>
+              </div>
+              <div class="feature">
+                <i class="fas fa-check"></i>
+                <span>Medical information</span>
+              </div>
+              <div class="feature">
+                <i class="fas fa-check"></i>
+                <span>Health guidance</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="chat-input-area">
+          <div class="input-container">
+            <input type="text" id="userInput" placeholder="Describe your symptoms or ask a medical question..." />
+            <button id="sendChatBtn" class="send-btn">
+              <i class="fas fa-paper-plane"></i>
+            </button>
+          </div>
+          <div class="chat-suggestions">
+            <button class="suggestion-btn" data-prompt="What are common cold symptoms?">
+              Common cold symptoms
+            </button>
+            <button class="suggestion-btn" data-prompt="When should I see a doctor for a fever?">
+              Fever guidance
+            </button>
+            <button class="suggestion-btn" data-prompt="How to manage stress?">
+              Stress management
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer" style="display: none;">
+    <div class="footer-content">
+      <div class="footer-info">
+        <h3>MediPredict AI</h3>
+        <p>Advanced AI-powered medical assistance platform</p>
+      </div>
+      <div class="developer-credit">
+        <p>Developed by <strong>SAIFUL SHAOWN</strong></p>
+        <div class="social-links">
+          <a href="#" class="social-link"><i class="fab fa-github"></i></a>
+          <a href="#" class="social-link"><i class="fab fa-linkedin"></i></a>
+          <a href="#" class="social-link"><i class="fab fa-twitter"></i></a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-disclaimer">
+      <p><i class="fas fa-exclamation-circle"></i> Disclaimer: This tool provides preliminary health information only and is not a substitute for professional medical advice.</p>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="config.js"></script>
+  <script src="diseases_full.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
